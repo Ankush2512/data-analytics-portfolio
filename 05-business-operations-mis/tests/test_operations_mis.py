@@ -68,6 +68,20 @@ class BusinessOperationsMisTests(unittest.TestCase):
         self.assertTrue(self.reports["Pending Ageing"]["open_task_count"].sum()
                         == int((self.tasks["task_status"] != "Completed").sum()))
 
+    def test_zero_denominators_produce_missing_percentages_without_crashing(self):
+        tasks = self.tasks.copy()
+        tasks["task_status"] = "Pending"
+        targets = self.targets.copy()
+        targets["monthly_target_tasks"] = 0
+
+        reports = mis.build_reports(tasks, targets)
+        monthly = reports["Monthly Dept MIS"]
+        departments = reports["Department Summary"]
+
+        self.assertTrue(monthly["target_achievement_pct"].isna().all())
+        self.assertTrue(monthly["sla_compliance_pct"].isna().all())
+        self.assertTrue(departments["target_achievement_pct"].isna().all())
+
     def test_script_creates_workbook_csvs_and_charts(self):
         self.assertIn("MIS report generated successfully.", self.stdout)
         expected = [
