@@ -128,13 +128,17 @@ def build_reports(tasks, targets):
     ]
     monthly_dept[numeric_cols] = monthly_dept[numeric_cols].fillna(0).astype(int)
     monthly_dept["target_achievement_pct"] = (
-        monthly_dept["completed_tasks"].div(monthly_dept["monthly_target_tasks"].replace(0, pd.NA))
-        .mul(100).astype("Float64").round(2)
+        monthly_dept["completed_tasks"].div(
+            monthly_dept["monthly_target_tasks"].where(
+                monthly_dept["monthly_target_tasks"].ne(0)
+            )
+        ).mul(100).round(2)
     )
     sla_denominator = monthly_dept["completed_sla_met"] + monthly_dept["completed_sla_breached"]
     monthly_dept["sla_compliance_pct"] = (
-        monthly_dept["completed_sla_met"].div(sla_denominator.replace(0, pd.NA))
-        .mul(100).astype("Float64").round(2)
+        monthly_dept["completed_sla_met"].div(
+            sla_denominator.where(sla_denominator.ne(0))
+        ).mul(100).round(2)
     )
 
     dept_summary = (
@@ -153,8 +157,10 @@ def build_reports(tasks, targets):
     )
     dept_summary["target_achievement_pct"] = (
         dept_summary["completed_tasks"].div(
-            dept_summary["monthly_target_tasks"].replace(0, pd.NA)
-        ).mul(100).astype("Float64").round(2)
+            dept_summary["monthly_target_tasks"].where(
+                dept_summary["monthly_target_tasks"].ne(0)
+            )
+        ).mul(100).round(2)
     )
 
     status_summary = (
